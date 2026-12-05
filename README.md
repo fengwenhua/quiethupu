@@ -4,22 +4,21 @@
 [libxposed](https://github.com/libxposed) Modern API 102，纯 Java 实现，独立 APK，
 不需要改包、不需要 Xposed 旧 API。
 
-> 当前版本 **0.1.3**，目标应用 **虎扑 8.2.69.11122 / 8.2.68.11062（versionCode 12326）**。
+> 当前版本 **0.1.4**，目标应用 **虎扑 8.2.76.12013 / 8.2.69.11122 / 8.2.68.11062**。
 > ⚠️ 本项目与虎扑官方无任何关联，仅供学习、研究和个人设备使用。
 > 使用前请阅读文末的[免责声明](#免责声明)。
 
 源码：<https://github.com/fengwenhua/quiethupu>
 
 工程骨架、开关/诊断/回传链路来自 [静盒 (QuietBox)](https://github.com/yigenhuobah/quietbox)
-（MIT）。Hook 目标按 8.2.65.10161 的运行时 DEX 编写，已在 8.2.66 / 8.2.67 /
-8.2.68 真机验证；8.2.69.11122 已完成 32 个锚点的静态体检（与 8.2.68 同 versionCode，
-类名/签名一致）。
+（MIT）。Hook 目标按 8.2.65.10161 的运行时 DEX 编写，后续在 8.2.66 / 8.2.67 /
+8.2.68 / 8.2.76 真机验证；8.2.69.11122 与 8.2.76.12013 的 34 个锚点均已完成静态体检。
 
 ---
 
 ## 一、目标 App 的广告画像（为什么是这些开关）
 
-分析对象是 8.2.65.10161 的运行时 DEX（真机测试版本为 8.2.69.11122，全部锚点仍可解析；原 APK 被网易易盾 NIS 加固，壳内只有 30 个类；
+分析对象是 8.2.65.10161 的运行时 DEX（真机测试版本为 8.2.76.12013，34 个锚点仍可解析；原 APK 被网易易盾 NIS 加固，壳内只有 30 个类；
 本仓库分析所用的 20 个真实 DEX 由 r0dump 从内存还原，见文末“分析来源”）。
 
 ### 1. 广告 SDK
@@ -38,7 +37,7 @@
 |---|---|
 | `com.hupu.adver_boot` | 冷启动/热启动开屏、华为开屏 |
 | `com.hupu.adver_feed` | 信息流插卡、预加载 |
-| `com.hupu.adver_creative` | 下拉刷新广告、搜索框广告、通用创意 |
+| `com.hupu.adver_creative` | 下拉刷新广告、搜索框广告、通用创意、穿山甲商城广告（`csjmall`） |
 | `com.hupu.adver_banner` | 单 Banner / 多 Banner（轮播） |
 | `com.hupu.adver_float` | 悬浮贴片、RecyclerView 浮层 |
 | `com.hupu.adver_popup` / `adver_dialog` | 广告弹窗 / 插屏 |
@@ -81,6 +80,7 @@
 | AD-10 | 摇一摇跳转 | 开 | `HpFeedAd#initShake` |
 | AD-11 | 激励视频 / 短剧广告 | 开 | 游戏/短剧 `AdRewardVideoManager#load`、`Hp*Ad#loadRewardVideo`、`AdRewardVideo#show`；冷启动“看广告免广告”弹窗不弹 |
 | AD-12 | 插屏广告 | 开 | `HpInterstitialAdCore#loadFromNet` 不请求并回调 `loadFail`；`HpInterstitialAd#show` 兜底 |
+| AD-13 | 商城广告 | 开 | `HpCsjMallManager#loadCsjMall` 不请求并回调 `loadFail`；`showCsjMallPage` 兜底 |
 | UI-01 | 更新弹窗 | 开 | `UpdateViewModel#showUpdateDialog` 返回 `Unit` |
 | PV-01 | 剪贴板广告 | 开 | `AdClipBoardManager#configClipBoard` |
 
@@ -149,12 +149,13 @@ app/src/main/java/com/quiethupu/app/
 
 ## 四、适配与已知限制
 
-- **适配 8.2.69.11122（12326）**：32 个锚点静态体检全部存在。8.2.69 新增的
-  短剧奖励模板（Noah feed 奖励、浏览奖励、点击延迟奖励）仍走已有的激励视频
-  Manager 链路，由 AD-11 覆盖；没有新增独立广告模块。8.2.66 / 8.2.67 /
-  8.2.68 已完成真机运行验证（32 个锚点全部注册、0 skip、核心广告位命中，
-  无 FATAL）；8.2.69 与 8.2.68 同 versionCode，类名与签名一致。虎扑升级后若
-  类名/签名变化，模块会按 `skip` 失败而不是崩溃。
+- **适配 8.2.76.12013（versionCode 12338）**：34 个锚点静态体检全部存在，新增
+  AD-13 穿山甲商城广告（`adver_creative.csjmall`）。8.2.76 新增的短剧奖励模板
+  （Noah feed 奖励、浏览奖励、点击延迟奖励）仍走已有的激励视频 Manager 链路，
+  由 AD-11 覆盖；新增的开屏模板仍走 `HpSplashAd`，由 AD-01 覆盖。8.2.66 /
+  8.2.67 / 8.2.68 已完成真机运行验证；8.2.76 真机回归 34 个锚点全部注册、
+  0 skip，AD-01～AD-11 和 AD-13 实际命中，无 FATAL。虎扑升级后若类名/签名变化，
+  模块会按 `skip` 失败而不是崩溃。
 - **NIS 加固的安装时机**：onPackageReady 时进程里只有壳类，真实 DEX 要等
   `MyApplication.attachBaseContext` 里的 `MyJni.load(...)` 之后才就绪。模块通过
   `DeferredInstall` 在壳 Application 的 `attachBaseContext/onCreate` 之后安装 hook，
@@ -175,9 +176,10 @@ app/src/main/java/com/quiethupu/app/
 
 ## 五、分析来源与参考项目
 
-- 分析 APK：`com.hupu.games` 8.2.65.10161（真机适配 8.2.69.11122），网易易盾 NIS 加固，签名证书 CN=Jerry Ching。
+- 分析 APK：`com.hupu.games` 8.2.65.10161（真机适配 8.2.76.12013），网易易盾 NIS 加固，签名证书 CN=Jerry Ching。
 - 分析材料：r0dump 运行时 DEX 转储（20 个应用 DEX，约 101.5MB），经 host-repair 修复后
-  用 jadx 1.5.6 反编译。关键 DEX：`adver_boot/adver_base/adver_banner`（000016）、
+  用 jadx 1.5.6 反编译。8.2.76 的商城广告来自新 dump 的 `adver_creative.csjmall`。
+  关键 DEX：`adver_boot/adver_base/adver_banner`（000016）、
   `adver_feed/adver_float/adver_popup/adver_dialog/adver_game`（000017）、
   `adver_project`（000018）、`com.hupu.user`（000011）、`comp_basic_update`（000006）。
 - 工程参考：
@@ -195,8 +197,8 @@ app/src/main/java/com/quiethupu/app/
 python3 tools/check-anchors.py <还原后的 DEX 目录>
 ```
 
-脚本只解析 DEX 方法表，不执行目标代码。2026-10-31 对 8.2.65.10161 的 20 个应用 DEX
-体检结果：**32 个锚点全部 OK，0 个必需锚点缺失**。
+脚本只解析 DEX 方法表，不执行目标代码。2026-12-06 对 8.2.76.12013 的运行时 DEX
+体检结果：**34 个锚点全部 OK，0 个必需锚点缺失**。
 
 ---
 
@@ -226,7 +228,7 @@ python3 tools/check-anchors.py <还原后的 DEX 目录>
 ### CI / 签名
 
 - `.github/workflows/build.yml`：push / PR 自动跑单测、lint、debug 构建并上传 APK。
-- `.github/workflows/release.yml`：手动触发，输入已存在的 tag（如 `v0.1.3`），
+- `.github/workflows/release.yml`：手动触发，输入已存在的 tag（如 `v0.1.4`），
   在 `release` environment 中解码 `RELEASE_KEYSTORE_BASE64`，构建签名 release，
   用 `release-trust.properties` 校验证书 SHA-256，然后发布 GitHub Release；
   如果配置了 `MODULE_REPO_TOKEN`，会用 `[versionCode]-[versionName]` 作为 tag

@@ -1,5 +1,31 @@
 # 更新日志
 
+## 0.1.4 - 2026-12-06
+
+适配虎扑 **8.2.76.12013（versionCode 12338）**。
+
+### 新增
+
+- AD-13 商城广告：8.2.76 新增 `com.hupu.adver_creative.csjmall`。
+  H5 的 `hupu.adver.openCsjMall` / `huputiyu://ad/csj/mall` 会走
+  `HpCsjMallManager.loadCsjMall`，加载成功后打开 `CompAdCreativeCsjMallActivity`。
+  在 `loadCsjMall` 断源并回调 `loadFail`，`showCsjMallPage` 兜底不展示。
+
+### 适配
+
+- 原有 32 个锚点全部存在，新增 AD-13 的 2 个锚点，共 34 个。
+- 8.2.76 新增的开屏模板仍走 `HpSplashAd`，由 AD-01 覆盖；新增的短剧奖励模板
+  （Noah feed 奖励、浏览奖励、点击延迟奖励、加速奖励）仍走已有激励视频
+  Manager / `AdRewardVideo.show` 链路，由 AD-11 覆盖。
+- 版本门禁更新到 8.2.76.12013（12338），同时保留 8.2.69.11122 / 8.2.68.11062。
+
+### 验证
+
+- 静态锚点体检：34/34 OK。
+- 真机运行回归（8.2.76.12013 / versionCode 12338）：34 个锚点全部注册，
+  0 个 skip，AD-01～AD-11 命中，AD-13 通过 `huputiyu://ad/csj/mall` 触发命中，
+  无 FATAL。AD-12、UI-01、PV-01 注册成功但当次未触发对应路径。
+
 ## 0.1.3 - 2026-11-22
 
 适配虎扑 **8.2.69.11122 / 8.2.68.11062（versionCode 12326）**。

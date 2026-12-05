@@ -69,6 +69,10 @@
             android:icon="@drawable/ic_group_ad"
             android:key="ad_interstitial" />
 
+        <com.quiethupu.app.MaterialSwitchPreference
+            android:icon="@drawable/ic_group_ad"
+            android:key="ad_csj_mall" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/group_ui">

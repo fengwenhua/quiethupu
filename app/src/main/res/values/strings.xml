@@ -81,6 +81,8 @@
     <string name="f_ad_reward_video_summary">拦截游戏与短剧的激励视频；看广告领奖/解锁会失败</string>
     <string name="f_ad_interstitial_title">插屏广告</string>
     <string name="f_ad_interstitial_summary">拦截 H5/页面触发的全屏插屏广告</string>
+    <string name="f_ad_csj_mall_title">商城广告</string>
+    <string name="f_ad_csj_mall_summary">拦截 H5 打开的穿山甲商城广告页</string>
 
     <!-- 界面精简 -->
     <string name="f_ui_update_dialog_title">更新弹窗屏蔽</string>

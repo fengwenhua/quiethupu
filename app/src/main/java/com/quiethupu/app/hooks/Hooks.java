@@ -60,6 +60,8 @@ public final class Hooks {
                 (module, cl, config, f) -> RewardVideoHooks.install(module, cl));
         map.put(Feature.INTERSTITIAL_AD_BLOCK,
                 (module, cl, config, f) -> InterstitialAdHooks.install(module, cl));
+        map.put(Feature.CSJ_MALL_AD_BLOCK,
+                (module, cl, config, f) -> CsjMallAdHooks.install(module, cl));
         map.put(Feature.UPDATE_DIALOG_BLOCK,
                 (module, cl, config, f) -> UpdateDialogHooks.install(module, cl));
         map.put(Feature.CLIPBOARD_AD_BLOCK,

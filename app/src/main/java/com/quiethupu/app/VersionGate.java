@@ -8,20 +8,24 @@ package com.quiethupu.app;
  */
 public final class VersionGate {
 
-    /** 虎扑 8.2.69.11122（versionCode 12326）：当前适配版本。 */
-    public static final String SUPPORTED_VERSION = "8.2.69.11122";
+    /** 虎扑 8.2.76.12013（versionCode 12338）：当前适配版本。 */
+    public static final String SUPPORTED_VERSION = "8.2.76.12013";
 
-    /** 同 versionCode 的 8.2.68.11062（部分渠道/测试包使用该 versionName）。 */
-    public static final String SUPPORTED_VERSION_ALT = "8.2.68.11062";
+    /** 旧渠道包 8.2.69.11122（versionCode 12326）。 */
+    public static final String SUPPORTED_VERSION_ALT = "8.2.69.11122";
 
-    /** 对应的 versionCode。 */
-    public static final long SUPPORTED_VERSION_CODE = 12326L;
+    /** 旧渠道包 8.2.68.11062（同为 versionCode 12326）。 */
+    public static final String SUPPORTED_VERSION_ALT2 = "8.2.68.11062";
+
+    /** 当前适配版本的 versionCode。 */
+    public static final long SUPPORTED_VERSION_CODE = 12338L;
 
     private VersionGate() {
     }
 
     public static boolean isSupported(String versionName) {
         return SUPPORTED_VERSION.equals(versionName)
-                || SUPPORTED_VERSION_ALT.equals(versionName);
+                || SUPPORTED_VERSION_ALT.equals(versionName)
+                || SUPPORTED_VERSION_ALT2.equals(versionName);
     }
 }
