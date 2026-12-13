@@ -4,7 +4,7 @@
 [libxposed](https://github.com/libxposed) Modern API 102，纯 Java 实现，独立 APK，
 不需要改包、不需要 Xposed 旧 API。
 
-> 当前版本 **0.1.4**，目标应用 **虎扑 8.2.76.12013 / 8.2.69.11122 / 8.2.68.11062**。
+> 当前版本 **0.1.5**，目标应用 **虎扑 8.2.77.12102 / 8.2.76.12013 / 8.2.69.11122 / 8.2.68.11062**。
 > ⚠️ 本项目与虎扑官方无任何关联，仅供学习、研究和个人设备使用。
 > 使用前请阅读文末的[免责声明](#免责声明)。
 
@@ -12,13 +12,13 @@
 
 工程骨架、开关/诊断/回传链路来自 [静盒 (QuietBox)](https://github.com/yigenhuobah/quietbox)
 （MIT）。Hook 目标按 8.2.65.10161 的运行时 DEX 编写，后续在 8.2.66 / 8.2.67 /
-8.2.68 / 8.2.76 真机验证；8.2.69.11122 与 8.2.76.12013 的 34 个锚点均已完成静态体检。
+8.2.68 / 8.2.76 / 8.2.77 真机验证；8.2.77.12102 的 34 个锚点全部可解析。
 
 ---
 
 ## 一、目标 App 的广告画像（为什么是这些开关）
 
-分析对象是 8.2.65.10161 的运行时 DEX（真机测试版本为 8.2.76.12013，34 个锚点仍可解析；原 APK 被网易易盾 NIS 加固，壳内只有 30 个类；
+分析对象是 8.2.65.10161 的运行时 DEX（真机测试版本为 8.2.77.12102，34 个锚点仍可解析；原 APK 被网易易盾 NIS 加固，壳内只有 30 个类；
 本仓库分析所用的 20 个真实 DEX 由 r0dump 从内存还原，见文末“分析来源”）。
 
 ### 1. 广告 SDK
@@ -149,11 +149,11 @@ app/src/main/java/com/quiethupu/app/
 
 ## 四、适配与已知限制
 
-- **适配 8.2.76.12013（versionCode 12338）**：34 个锚点静态体检全部存在，新增
-  AD-13 穿山甲商城广告（`adver_creative.csjmall`）。8.2.76 新增的短剧奖励模板
-  （Noah feed 奖励、浏览奖励、点击延迟奖励）仍走已有的激励视频 Manager 链路，
-  由 AD-11 覆盖；新增的开屏模板仍走 `HpSplashAd`，由 AD-01 覆盖。8.2.66 /
-  8.2.67 / 8.2.68 已完成真机运行验证；8.2.76 真机回归 34 个锚点全部注册、
+- **适配 8.2.77.12102（versionCode 12346）**：34 个锚点静态体检全部存在。
+  8.2.77 新增的开屏优惠券/圆环倒计时模板仍走 `HpSplashAd`，由 AD-01 覆盖；
+  新增的浮层自动关闭/Dialog 分发仍走 `HpAdFloatCore#loadFromNet`，由 AD-06 覆盖；
+  短剧奖励模板仍走已有激励视频 Manager，由 AD-11 覆盖。8.2.66 / 8.2.67 /
+  8.2.68 / 8.2.76 已完成真机运行验证；8.2.77 真机回归 34 个锚点全部注册、
   0 skip，AD-01～AD-11 和 AD-13 实际命中，无 FATAL。虎扑升级后若类名/签名变化，
   模块会按 `skip` 失败而不是崩溃。
 - **NIS 加固的安装时机**：onPackageReady 时进程里只有壳类，真实 DEX 要等
@@ -176,7 +176,7 @@ app/src/main/java/com/quiethupu/app/
 
 ## 五、分析来源与参考项目
 
-- 分析 APK：`com.hupu.games` 8.2.65.10161（真机适配 8.2.76.12013），网易易盾 NIS 加固，签名证书 CN=Jerry Ching。
+- 分析 APK：`com.hupu.games` 8.2.65.10161（真机适配 8.2.77.12102），网易易盾 NIS 加固，签名证书 CN=Jerry Ching。
 - 分析材料：r0dump 运行时 DEX 转储（20 个应用 DEX，约 101.5MB），经 host-repair 修复后
   用 jadx 1.5.6 反编译。8.2.76 的商城广告来自新 dump 的 `adver_creative.csjmall`。
   关键 DEX：`adver_boot/adver_base/adver_banner`（000016）、
@@ -197,7 +197,7 @@ app/src/main/java/com/quiethupu/app/
 python3 tools/check-anchors.py <还原后的 DEX 目录>
 ```
 
-脚本只解析 DEX 方法表，不执行目标代码。2026-12-06 对 8.2.76.12013 的运行时 DEX
+脚本只解析 DEX 方法表，不执行目标代码。2026-12-13 对 8.2.77.12102 的运行时 DEX
 体检结果：**34 个锚点全部 OK，0 个必需锚点缺失**。
 
 ---
@@ -228,7 +228,7 @@ python3 tools/check-anchors.py <还原后的 DEX 目录>
 ### CI / 签名
 
 - `.github/workflows/build.yml`：push / PR 自动跑单测、lint、debug 构建并上传 APK。
-- `.github/workflows/release.yml`：手动触发，输入已存在的 tag（如 `v0.1.4`），
+- `.github/workflows/release.yml`：手动触发，输入已存在的 tag（如 `v0.1.5`），
   在 `release` environment 中解码 `RELEASE_KEYSTORE_BASE64`，构建签名 release，
   用 `release-trust.properties` 校验证书 SHA-256，然后发布 GitHub Release；
   如果配置了 `MODULE_REPO_TOKEN`，会用 `[versionCode]-[versionName]` 作为 tag
